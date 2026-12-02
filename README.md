@@ -2,6 +2,21 @@
 
 I wanted one place to follow a risk signal from a model prediction to an analyst's decision. Sentinel joins a credit-card fraud model, a Spark transaction stream, an SMS classifier and a synthetic login-abuse detector with a shared alert contract and a small review workspace.
 
+A local drill stopped PostgreSQL and sent **21 synthetic predictions**, including one repeat. Kafka's end offset reached **22** while the case consumer's committed offset held at **1**. Once the database returned, the consumer caught up in **5.23 seconds**. PostgreSQL held one case for each of the 20 unique alerts. [Read the timestamped drill](results/ops/local/drill-db-outage.json)
+
+![Observed Kafka end and committed consumer offsets during a local PostgreSQL container outage. The two positions converge to 22 after recovery. Reconciliation found 20 unique cases and zero duplicates.](docs/showcase/offset-drill.png)
+
+<details>
+<summary>Open a resolved case in the analyst workspace</summary>
+
+This screenshot comes from a separate browser test that follows an analyst through assignment, labeling and resolution. [Browser test](results/ui/summary.json)
+
+![Resolved case with its decision history in the analyst workspace](results/ui/analyst-case-resolved.png)
+
+</details>
+
+## From prediction to case
+
 The interesting part was getting the boundaries right: the same feature order in Python and Scala, explicit score provenance, retries that do not create duplicate cases, and an audit trail behind each assignment, label and resolution.
 
 ```mermaid
@@ -91,7 +106,7 @@ The final proxy configuration ran in [CI 41306587753](https://github.com/kianbqh
 
 These are bounded request batches. Each read phase excludes ten warm-up requests; setup assignments and persisted-history readback sit outside the write timer. Every measured response body was checked. [Per-request latencies, environment and source hashes](results/load/ci-dbd3069/summary.json) identify source `dbd3069`; the [earlier WSL measurement](results/load/summary.json) retains the original proxy configuration's results. The [browser check](results/ui/summary.json) also followed account creation, filtering, assignment, labeling and resolution through the interface, with no browser-console errors.
 
-![A resolved case in the analyst workspace](results/ui/analyst-case-resolved.png)
+[See the resolved case in the analyst workspace.](results/ui/analyst-case-resolved.png)
 
 The [security reports and triage](results/security/TRIAGE.md) retain the observations as well as the passing gates: Semgrep had no findings; Bandit flagged one medium-severity fixed-URL downloader call; Trivy retained one UNKNOWN, unfixed Go advisory and no secrets. Both authenticated ZAP scans reported **0 high, 0 medium, 4 low and 5 informational alert types**. The full scan used a five-minute active limit; the runner accounted for all 80,028 active responses, with no observed HTTP502 or nginx upstream address-exhaustion errors. Earlier findings and the connection-reuse fix remain in the [scan history](results/security/history/README.md).
 
