@@ -3,6 +3,8 @@ WORKDIR /src
 ADD https://github.com/sbt/sbt/releases/download/v1.13.1/sbt-1.13.1.tgz /tmp/sbt.tgz
 RUN echo '4a20e36c1642b6d5be34ef641d2ed6c8c0d464e6145283730d5566716e4083be  /tmp/sbt.tgz' | sha256sum -c - && tar -xzf /tmp/sbt.tgz -C /opt
 ENV PATH=/opt/sbt/bin:$PATH JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=4
+COPY streaming/project/repositories /opt/sbt/repositories
+ENV SBT_OPTS="-Dsbt.override.build.repos=true -Dsbt.repository.config=/opt/sbt/repositories"
 COPY streaming/build.sbt ./
 COPY streaming/project ./project
 RUN sbt -batch update

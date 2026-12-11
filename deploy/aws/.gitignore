@@ -1,0 +1,8 @@
+data/
+results/
+.aws-sam/
+__pycache__/
+.venv
+# Build-box snapshots are not local measurements and are unused by this module.
+/docs/reference_local_loadtest_build_box.json
+/docs/reference_model_metrics_build_box.json

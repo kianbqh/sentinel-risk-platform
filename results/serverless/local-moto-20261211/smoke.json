@@ -1,0 +1,59 @@
+{
+  "scope": "Localhost HTTP, in-process Lambda handler, Moto S3/DynamoDB; no AWS resources",
+  "recorded_utc": "2026-12-11T15:15:23.185451+00:00",
+  "url": "http://127.0.0.1:38219",
+  "health": {
+    "status_code": 200,
+    "body": {
+      "status": "ok",
+      "model_version": "04de8289783e",
+      "features": 34,
+      "threshold": 0.9999722811772073,
+      "cold_start": true
+    }
+  },
+  "score": {
+    "status_code": 200,
+    "body": {
+      "txn_id": "local-smoke-1797002123116157462",
+      "fraud_score": 2.7415851164953174e-05,
+      "flagged": false,
+      "threshold": 0.9999722811772073,
+      "model_version": "04de8289783e",
+      "cold_start": true,
+      "timing": {
+        "model_load_ms": 0.008,
+        "feature_ms": 57.602,
+        "inference_ms": 0.0157,
+        "write_ms": 3.222,
+        "handler_ms": 60.848
+      }
+    }
+  },
+  "stored_prediction": {
+    "status_code": 200,
+    "body": {
+      "txn_id": "local-smoke-1797002123116157462",
+      "score": 2.7415851164953174e-05,
+      "flagged": false,
+      "model_version": "04de8289783e",
+      "scored_at": 1797002123.0,
+      "expires_at": 1799594123.0
+    }
+  },
+  "invalid_transaction": {
+    "status_code": 400,
+    "body": {
+      "error": "amount must be >= 0"
+    }
+  },
+  "missing_prediction": {
+    "status_code": 404,
+    "body": {
+      "error": "not found"
+    }
+  },
+  "passed": true,
+  "benchmark_following_smoke_is_warm": true,
+  "startup_probe_wall_s": 17.744937696999983
+}

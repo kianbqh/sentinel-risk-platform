@@ -1,0 +1,118 @@
+{
+  "recorded_utc": "2026-12-11T15:17:56.240804+00:00",
+  "scope": "Localhost HTTP, in-process handler, Moto S3/DynamoDB, synthetic requests; no AWS deployment or AWS latency measurement",
+  "start_utc": "2026-12-11T15:15:04Z",
+  "finish_utc": "2026-12-11T15:15:54Z",
+  "python": "3.12.3 (main, Jul 15 2026, 23:46:41) [GCC 13.3.0]",
+  "python_executable": "<isolated-venv>/bin/python",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "packages": {
+    "boto3": "1.44.5",
+    "botocore": "1.44.23",
+    "moto": "5.2.7",
+    "httpx": "0.29.0",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "pytest": "9.2.0"
+  },
+  "backend": "ThreadedMotoServer, http://127.0.0.1:5005",
+  "invoke": "inprocess",
+  "api_url": "http://127.0.0.1:38219",
+  "credential_mode": "explicit local test credentials; metadata disabled",
+  "workload": {
+    "kind": "synthetic fallback",
+    "sample_file_exists": false,
+    "seed": 7,
+    "requests": 1500,
+    "target_rps": 50,
+    "duration_s": 30,
+    "max_inflight": 64,
+    "client": "original loadgen.py constant-arrival schedule; HTTP keep-alive",
+    "warm": true,
+    "health_and_one_score_smoke_preceded_load": true
+  },
+  "model_version": "04de8289783e",
+  "handler_event_count": 1501,
+  "benchmark_handler_event_count": 1500,
+  "benchmark_unique_transaction_ids": 1500,
+  "original_controller_failure": {
+    "cause": "curl executable absent; stderr-suppressed readiness loop could not probe the healthy server",
+    "server_log_shows_ready": true,
+    "launcher_fixed": "local controller now probes with Python urllib; private operational path omitted",
+    "original_log_sha256": "5532a1db000957acd338c2c6202bac86fe2866542be5bcc9aa0bd771dc06c544",
+    "original_launcher_sha256": "5be5abb8ebba803a1c55aeabe8efd9f4608808da9935ebe7792c42d20a7237ec"
+  },
+  "first_repair_attempt": {
+    "exit_code": 1,
+    "cause": "60-second readiness window exhausted during cold-cache Moto import",
+    "observed_process_state": "D, folio_wait_bit_common",
+    "retained_evidence": "private local diagnostics (not published)"
+  },
+  "repair_readiness_window_s": 300,
+  "application_changes_required": false,
+  "prior_test_run": {
+    "passed": 13,
+    "warnings": 3,
+    "rerun": false,
+    "note": "prior controller passed tests before the readiness failure; application code unchanged"
+  },
+  "commands_passed": [
+    {
+      "command": "python local/run_local.py --port 38219",
+      "result": "health ready, stopped by cleanup after benchmark"
+    },
+    {
+      "command": "python <private-smoke-probe> --url http://127.0.0.1:38219",
+      "result": "health/score/prediction=200; invalid=400; missing=404"
+    },
+    {
+      "command": "python loadtest/loadgen.py --url http://127.0.0.1:38219 --rps 50 --duration 30",
+      "exit_code": 0
+    }
+  ],
+  "cleanup_ports_closed": {
+    "38219": true,
+    "5005": true
+  },
+  "source_sha256": {
+    "deploy/aws/app/handler.py": "21c80f8b476848c9cb151eb12d32961e2804f96ca23e9de0923c2e93c7b594b9",
+    "deploy/aws/app/features.py": "193f8fe949f345fdc75b2826dd1156e033e2897d56c129890820723a53630240",
+    "deploy/aws/app/feature_store.py": "8ea410c3adec0339ae8b75e2f83ac157da1a8d959c513119966c2b2eca799fc5",
+    "deploy/aws/app/model.py": "eaddf8f63f33d68ea5167e76b0e137077926fd494c519d0bd56ad9f8b05da44f",
+    "deploy/aws/local/run_local.py": "ce58f789b62f3326f67ec0a1918f47fb363d23944fcb434535e1a59f35627a74",
+    "deploy/aws/local/bootstrap.py": "402d015c01bf721086c71cd9399ece9b45868a5ac2b411b355564c6187728959",
+    "deploy/aws/loadtest/loadgen.py": "6fb72261ba5f6ce29d903037ec88c28e33d53896398c07027981725ca532a326",
+    "deploy/aws/model/artifacts/model.json": "de33c5855fbdab4a791ccfbd657d64cec87f655e2d82a923fe7952f983d3177d"
+  },
+  "repair_launcher_sha256": "c4b924c4b792e583c280314ef2c54acb3e516b9028efb5ffcf00ceeaaa2c9ec4",
+  "artifact_sha256": {
+    "handler-events.jsonl.gz": "83c695b416f5084204e82359f05bffdd597b3e1b3472da2e693f3faffcf88e99",
+    "loadtest_local.json": "217083d7cffa8bec545b6880c7b478cc141e8fcffe04116bf6c023631bdedcba",
+    "local-repair-loadtest.log": "b484ac34852548abc464d65a3dde33c52a01c7b2e8f13c64f941aa99387a0bcd",
+    "local-smoke.log": "6c9a39ce4a1141c0bf245786df1cf64c424234f7ce33d00c6e8f586c6b1b27b6",
+    "README.md": "6ef9c0b374f063307d1301549afbe3f5fa6e1b0775088b174f5a4e75075aec30",
+    "smoke.json": "673b95398bcd3b234e0176c0817b0fe3fc82fea95b62da06fc5e8fa5aafbffc9",
+    "tests.log": "f1e4723945c95b42cfe89cd2810a82b358f12b049a418725e6c914a93be394f1"
+  },
+  "measurement_limits": "Original load generator retains aggregate client latencies only; all handler EMF events are retained separately. Local timing is not an AWS result.",
+  "public_copy_redaction": {
+    "performed_utc": "2026-12-11T15:48:37.298442+00:00",
+    "scope": "Local environment/launcher paths only; numeric measurements, packages, warnings and event bytes preserved",
+    "original_private_copy_sha256": {
+      "environment.json": "b94de08910441f14579a4b72283733d557d86cd3475a71e9a52dcb3c6dbe7ba2",
+      "handler-events.jsonl.gz": "83c695b416f5084204e82359f05bffdd597b3e1b3472da2e693f3faffcf88e99",
+      "loadtest_local.json": "217083d7cffa8bec545b6880c7b478cc141e8fcffe04116bf6c023631bdedcba",
+      "local-repair-loadtest.log": "5182ac54964bf2b95912c57fe21c90b9dd3015faad629aff2b0f6c1ba4f06b1c",
+      "local-smoke.log": "6c9a39ce4a1141c0bf245786df1cf64c424234f7ce33d00c6e8f586c6b1b27b6",
+      "README.md": "cdb43706401eb5dbfe365bbe86c171adc41186d64f3723aed7a5e225eb9b5c42",
+      "smoke.json": "673b95398bcd3b234e0176c0817b0fe3fc82fea95b62da06fc5e8fa5aafbffc9",
+      "tests.log": "8ea5e7f3f39b5e925727a77f3eece82fcef32fa5f32a8b78dc27f445466f9977"
+    },
+    "measurement_files_byte_identical": [
+      "loadtest_local.json",
+      "smoke.json",
+      "handler-events.jsonl.gz",
+      "local-smoke.log"
+    ]
+  }
+}

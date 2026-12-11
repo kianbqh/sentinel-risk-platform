@@ -1,0 +1,312 @@
+{
+  "region": "us-west-2",
+  "workload": "synthetic transactions; one open-loop trial per rate",
+  "image": {
+    "local_id": "sha256:cadee7c6b4ffe32a63db9434e8151a1acf7828046feb808944399737d7282576",
+    "ecr_digest": "sha256:269dc2b11082c7eefeee2b20c5e4e150b29cce6ebf44a1edfba22ac1b0e17c82",
+    "local_uncompressed_bytes": 519706676,
+    "ecr_compressed_bytes": 192199374
+  },
+  "stages": [
+    {
+      "target_rps": 5.0,
+      "duration_s": 10.0,
+      "requests": 50,
+      "ok": 50,
+      "errors": 0,
+      "status_codes": {
+        "200": 50
+      },
+      "achieved_rps": 5.1,
+      "wall_s": 9.9,
+      "cold_starts_seen": 0,
+      "client_latency_ms": {
+        "p50": 88.09,
+        "p90": 99.34,
+        "p99": 125.1,
+        "max": 125.1,
+        "mean": 89.18
+      },
+      "server_handler_ms": {
+        "p50": 15.74,
+        "p90": 19.84,
+        "p99": 23.26
+      },
+      "scheduled_arrival_to_response_ms": {
+        "p50": 88.51,
+        "p90": 99.38,
+        "p99": 125.79
+      },
+      "latency_population": "successful validated scoring responses"
+    },
+    {
+      "target_rps": 10.0,
+      "duration_s": 60.0,
+      "requests": 600,
+      "ok": 600,
+      "errors": 0,
+      "status_codes": {
+        "200": 600
+      },
+      "achieved_rps": 10.0,
+      "wall_s": 60.0,
+      "cold_starts_seen": 1,
+      "client_latency_ms": {
+        "p50": 81.46,
+        "p90": 89.72,
+        "p99": 130.16,
+        "max": 1054.21,
+        "mean": 84.85
+      },
+      "server_handler_ms": {
+        "p50": 16.73,
+        "p90": 21.9,
+        "p99": 26.04
+      },
+      "scheduled_arrival_to_response_ms": {
+        "p50": 82.24,
+        "p90": 90.83,
+        "p99": 131.46
+      },
+      "latency_population": "successful validated scoring responses"
+    },
+    {
+      "target_rps": 25.0,
+      "duration_s": 60.0,
+      "requests": 1500,
+      "ok": 1500,
+      "errors": 0,
+      "status_codes": {
+        "200": 1500
+      },
+      "achieved_rps": 25.0,
+      "wall_s": 60.0,
+      "cold_starts_seen": 1,
+      "client_latency_ms": {
+        "p50": 81.29,
+        "p90": 91.46,
+        "p99": 126.52,
+        "max": 895.89,
+        "mean": 83.75
+      },
+      "server_handler_ms": {
+        "p50": 17.58,
+        "p90": 24.12,
+        "p99": 30.1
+      },
+      "scheduled_arrival_to_response_ms": {
+        "p50": 82.82,
+        "p90": 92.63,
+        "p99": 146.23
+      },
+      "latency_population": "successful validated scoring responses"
+    },
+    {
+      "target_rps": 50.0,
+      "duration_s": 60.0,
+      "requests": 3000,
+      "ok": 2994,
+      "errors": 6,
+      "status_codes": {
+        "200": 2994,
+        "503": 6
+      },
+      "achieved_rps": 49.8,
+      "wall_s": 60.1,
+      "cold_starts_seen": 7,
+      "client_latency_ms": {
+        "p50": 84.28,
+        "p90": 104.33,
+        "p99": 279.19,
+        "max": 1773.86,
+        "mean": 94.68
+      },
+      "server_handler_ms": {
+        "p50": 19.98,
+        "p90": 26.35,
+        "p99": 34.63
+      },
+      "scheduled_arrival_to_response_ms": {
+        "p50": 85.65,
+        "p90": 110.41,
+        "p99": 329.89
+      },
+      "latency_population": "successful validated scoring responses"
+    }
+  ],
+  "receipts_sha256": {
+    "aws_10rps.json": "9d8ea4bf74dcba22756a2ac8d0c0d899f3d99d0375bb4aac83d9650ffa0e66c6",
+    "aws_25rps.json": "ccfad2ff437c4b3a45134165381e52e6080c994b78b9946401e8ee8f0eacf048",
+    "aws_50rps.json": "387de4cc197c64264eb310be7db8ce738fc1c9661fcd04a228486c418f34d410",
+    "aws_5rps.json": "0813f1a5ec21bf97ad9e451361eb16053086f078dfc764591f887830bd7a4175",
+    "cloudwatch-raw-metrics.json": "82c1c2cf6153229becb24b3bb4719a2def37eef0e681544ad4a7a93bb6e0ba71",
+    "cloudwatch-report-receipt.json": "ef3541d0e65f5606b6c85139a54663b80adae8367b1adcb68aa2093a17c3bf0f",
+    "deployment-template.json": "8a034595effff92719787e12f748ea235f39cedcec13d27745830d4df086e7fb",
+    "docker-inspect.json": "8c5ca7184db1b8d9022456296769cf00ef0074c7339bd1ba8b224b236b8765e7",
+    "lambda-image-receipt.json": "8f6e5222c84b41b39d09694e723901f319c0914d5002f5410d137642165644f5",
+    "plan.json": "466c6fef50b6147ddfef18388e3c74ce0d222c3b2c28b31b25973ada09feac34",
+    "resource-deletion-verification.json": "948082223e385d90837bc6b17b8b0e25ebc312bf7c8c4e6f4a1846a61f20e1a2",
+    "s3-version-delete-0.json": "6892ab4ceb3ad56c80a8b8456b5ebb8f8213872bfc06ff11070362ec7c5ec876",
+    "s3-version-delete-inventory.json": "b227434f0be0f4d450ce9ca5f3b2f290a55027a423dc51951cc61598cfac5499",
+    "state.json": "373a2d3bcadaa3eb1bb39f2e55915a97a18af5487b624421ec4ac614b370952f"
+  },
+  "cleanup": {
+    "stack_deleted_verified": true,
+    "ecr_deleted_verified": true,
+    "complete": true,
+    "finished_utc": "2026-12-11T15:39:27.076222+00:00"
+  },
+  "cloudwatch": {
+    "raw_event_count": 20598,
+    "report_request_count": 5151,
+    "observed_init_duration": true,
+    "actual_report_init_duration_ms": [
+      472.57,
+      441.87,
+      471.36,
+      540.76,
+      543.17,
+      750.14,
+      466.74,
+      511.79,
+      553.53,
+      471.37
+    ],
+    "start_lines": 5151,
+    "end_lines": 5151,
+    "complete_report_count": false,
+    "init_duration_summary_ms": {
+      "count": 10,
+      "min": 441.87,
+      "median": 492.18,
+      "max": 750.14
+    },
+    "metrics_at_collection": [
+      {
+        "namespace": "AWS/Lambda",
+        "metric": "Invocations",
+        "datapoint_count": 4,
+        "observed_sum": 5065.0
+      },
+      {
+        "namespace": "AWS/Lambda",
+        "metric": "Errors",
+        "datapoint_count": 4,
+        "observed_sum": 0.0
+      },
+      {
+        "namespace": "AWS/Lambda",
+        "metric": "Throttles",
+        "datapoint_count": 4,
+        "observed_sum": 6.0
+      },
+      {
+        "namespace": "AWS/ApiGateway",
+        "metric": "Count",
+        "datapoint_count": 4,
+        "observed_sum": 4678.0
+      },
+      {
+        "namespace": "AWS/ApiGateway",
+        "metric": "4xx",
+        "datapoint_count": 4,
+        "observed_sum": 0.0
+      },
+      {
+        "namespace": "AWS/ApiGateway",
+        "metric": "5xx",
+        "datapoint_count": 4,
+        "observed_sum": 5.0
+      }
+    ]
+  },
+  "smoke": [
+    {
+      "operation": "model health",
+      "http_status": 200
+    },
+    {
+      "operation": "transaction score",
+      "http_status": 200
+    },
+    {
+      "operation": "stored prediction read",
+      "http_status": 200
+    }
+  ],
+  "model_sha256": "de33c5855fbdab4a791ccfbd657d64cec87f655e2d82a923fe7952f983d3177d",
+  "started_utc": "2026-12-11T15:34:26.961521+00:00",
+  "memory_mb_observed": [
+    512.0
+  ],
+  "attempted_http": 5157,
+  "observability_limits": [
+    "The initial controller compared REPORT lines with HTTP attempts. Requests throttled before Lambda execution have no REPORT. The separately collected CloudWatch minute buckets include those throttles."
+  ],
+  "deleted_resource_checks": [
+    {
+      "type": "AWS::CloudWatch::Alarm",
+      "absent": true
+    },
+    {
+      "type": "AWS::CloudWatch::Dashboard",
+      "absent": true
+    },
+    {
+      "type": "AWS::DynamoDB::Table",
+      "absent": true
+    },
+    {
+      "type": "AWS::ApiGatewayV2::Api",
+      "absent": true
+    },
+    {
+      "type": "AWS::ApiGatewayV2::Stage",
+      "verification": "CloudFormation DELETE_COMPLETE"
+    },
+    {
+      "type": "AWS::CloudWatch::Alarm",
+      "absent": true
+    },
+    {
+      "type": "AWS::CloudWatch::Alarm",
+      "absent": true
+    },
+    {
+      "type": "AWS::S3::Bucket",
+      "absent": true
+    },
+    {
+      "type": "AWS::CloudWatch::Alarm",
+      "absent": true
+    },
+    {
+      "type": "AWS::DynamoDB::Table",
+      "absent": true
+    },
+    {
+      "type": "AWS::Lambda::Function",
+      "absent": true
+    },
+    {
+      "type": "AWS::Lambda::Permission",
+      "verification": "CloudFormation DELETE_COMPLETE"
+    },
+    {
+      "type": "AWS::Lambda::Permission",
+      "verification": "CloudFormation DELETE_COMPLETE"
+    },
+    {
+      "type": "AWS::IAM::Role",
+      "absent": true
+    },
+    {
+      "type": "AWS::Lambda::Permission",
+      "verification": "CloudFormation DELETE_COMPLETE"
+    },
+    {
+      "type": "AWS::Logs::LogGroup",
+      "absent": true
+    }
+  ]
+}

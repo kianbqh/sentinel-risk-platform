@@ -3,6 +3,79 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  serverless-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_ACCESS_KEY_ID: testing
+      AWS_SECRET_ACCESS_KEY: testing
+      AWS_DEFAULT_REGION: us-west-2
+      AWS_EC2_METADATA_DISABLED: 'true'
+      AWS_CONFIG_FILE: /dev/null
+      AWS_SHARED_CREDENTIALS_FILE: /dev/null
+      SAM_CLI_TELEMETRY: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: deploy/aws/requirements.txt
+      - name: Select isolated local environment
+        run: |
+          echo "SERVERLESS_VENV=$RUNNER_TEMP/sentinel-serverless-venv" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/serverless-local"
+          cp deploy/aws/requirements.txt "$RUNNER_TEMP/serverless-local/requirements-input.txt"
+      - name: Install isolated model-compatible local dependencies
+        run: |
+          make -C deploy/aws VENV="$SERVERLESS_VENV" setup
+          "$SERVERLESS_VENV/bin/python" -m pip freeze > "$RUNNER_TEMP/serverless-local/requirements-installed.txt"
+      - name: Export the frozen serving model without replacing the shipped artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP/serverless-local"
+          "$SERVERLESS_VENV/bin/python" deploy/aws/model/export_serving_model.py --out "$RUNNER_TEMP/serverless-local/model.json"
+      - name: Moto handler, feature parity and SAM template checks
+        run: |
+          set -o pipefail
+          make -C deploy/aws VENV="$SERVERLESS_VENV" test | tee "$RUNNER_TEMP/serverless-local/tests.log"
+      - name: Frozen 474-row scoring fixture and export identity
+        run: |
+          "$SERVERLESS_VENV/bin/python" - <<'PY'
+          import csv
+          import hashlib
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          module = Path('deploy/aws')
+          sys.path.insert(0, str(module / 'app'))
+          from model import LogisticModel
+
+          exported = Path(os.environ['RUNNER_TEMP']) / 'serverless-local/model.json'
+          shipped = module / 'model/artifacts/model.json'
+          assert json.loads(exported.read_text()) == json.loads(shipped.read_text()), 'Frozen serving export differs from shipped Lambda model'
+          fixture = Path('streaming/model/sklearn_parity.csv')
+          contract = json.loads(Path('contracts/artifacts.json').read_text())
+          expected = next(item['sha256'] for item in contract['files'] if item['path'] == fixture.as_posix())
+          assert hashlib.sha256(fixture.read_bytes()).hexdigest() == expected
+          model = LogisticModel.from_json(exported.read_bytes())
+          with fixture.open(newline='') as stream:
+              errors = [abs(model.predict_proba([float(row[f]) for f in model.features]) - float(row['sklearn_proba'])) for row in csv.DictReader(stream)]
+          assert len(errors) == 474 and max(errors) < 1e-9
+          result = {'passed': True, 'rows': len(errors), 'max_abs_error': max(errors), 'tolerance': 1e-9, 'model_version': model.version, 'fixture_sha256': expected}
+          (exported.parent / 'fixture-parity.json').write_text(json.dumps(result, indent=2) + '\n')
+          print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: serverless-local-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/serverless-local
+          if-no-files-found: error
   batch:
     runs-on: ubuntu-latest
     env: {SPARK_MASTER: 'local[2]', OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '2'}

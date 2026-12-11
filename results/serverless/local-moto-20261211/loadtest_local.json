@@ -1,0 +1,26 @@
+{
+  "url": "http://127.0.0.1:38219",
+  "target_rps": 50.0,
+  "duration_s": 30.0,
+  "requests": 1500,
+  "ok": 1500,
+  "errors": 0,
+  "status_codes": {
+    "200": 1500
+  },
+  "achieved_rps": 50.0,
+  "wall_s": 30.0,
+  "cold_starts_seen": 0,
+  "client_latency_ms": {
+    "p50": 18.98,
+    "p90": 172.11,
+    "p99": 466.72,
+    "max": 601.2,
+    "mean": 57.49
+  },
+  "server_handler_ms": {
+    "p50": 14.76,
+    "p90": 157.43,
+    "p99": 435.66
+  }
+}

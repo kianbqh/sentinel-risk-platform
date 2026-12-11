@@ -11,3 +11,5 @@ terraform -chdir=deploy/terraform validate
 ```
 
 No AWS resources are applied by the platform runner or workflow. The CI job validates the definitions without a cloud account. Local evidence comes from the [Compose integration](../results/integration/).
+
+The [serverless scoring module](aws/README.md) runs the same model through API Gateway, Lambda, S3 and DynamoDB. I deployed its SAM template in Oregon for a temporary load test. At 25 requests/s, all 1,500 scores succeeded. At 50 requests/s, six requests returned HTTP 503. The module README includes handler timings, cold starts and the teardown receipt. A Moto mode exercises its data path locally.

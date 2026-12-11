@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "health": 200,
+  "score": 200,
+  "stored_prediction": 200,
+  "invalid": 400,
+  "missing": 404
+}

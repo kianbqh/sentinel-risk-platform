@@ -1,0 +1,5 @@
+# Preserve the byte-level checksums recorded with each run.
+*.json -text whitespace=cr-at-eol
+*.log -text whitespace=cr-at-eol
+*.md -text whitespace=cr-at-eol
+*.gz binary

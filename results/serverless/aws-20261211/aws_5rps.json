@@ -1,0 +1,31 @@
+{
+  "target_rps": 5.0,
+  "duration_s": 10.0,
+  "requests": 50,
+  "ok": 50,
+  "errors": 0,
+  "status_codes": {
+    "200": 50
+  },
+  "achieved_rps": 5.1,
+  "wall_s": 9.9,
+  "cold_starts_seen": 0,
+  "client_latency_ms": {
+    "p50": 88.09,
+    "p90": 99.34,
+    "p99": 125.1,
+    "max": 125.1,
+    "mean": 89.18
+  },
+  "server_handler_ms": {
+    "p50": 15.74,
+    "p90": 19.84,
+    "p99": 23.26
+  },
+  "scheduled_arrival_to_response_ms": {
+    "p50": 88.51,
+    "p90": 99.38,
+    "p99": 125.79
+  },
+  "latency_population": "successful validated scoring responses"
+}

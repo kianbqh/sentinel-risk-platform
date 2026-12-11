@@ -1,0 +1,208 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  sentinel fraud scoring - Lambda (container) + API Gateway HTTP API + S3 model artifacts +
+  DynamoDB online feature store / prediction store + CloudWatch EMF metrics, alarms, dashboard.
+
+Parameters:
+  AlarmEmail:
+    Type: String
+    Default: ""
+    Description: Optional e-mail for alarm notifications (confirm the SNS subscription mail). Empty = no notifications.
+  P99LatencyAlarmMs:
+    Type: Number
+    Default: 250
+  MemorySize:
+    Type: Number
+    Default: 512
+    AllowedValues: [256, 512, 1024, 1769]
+
+Conditions:
+  HasAlarmEmail: !Not [!Equals [!Ref AlarmEmail, ""]]
+
+Globals:
+  Function:
+    Timeout: 10
+    Tracing: PassThrough
+
+Resources:
+  ModelBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      VersioningConfiguration: {Status: Enabled}
+
+  FeatureTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: entity_id, AttributeType: S}
+        - {AttributeName: minute, AttributeType: N}
+      KeySchema:
+        - {AttributeName: entity_id, KeyType: HASH}
+        - {AttributeName: minute, KeyType: RANGE}
+      TimeToLiveSpecification: {AttributeName: expires_at, Enabled: true}
+
+  PredictionTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: txn_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: txn_id, KeyType: HASH}
+      TimeToLiveSpecification: {AttributeName: expires_at, Enabled: true}
+
+  ScoringLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-score
+      RetentionInDays: 7
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 100   # caps runaway load / cost
+        ThrottlingRateLimit: 200
+
+  ScoringFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ScoringLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-score
+      PackageType: Image
+      Architectures: [x86_64]
+      MemorySize: !Ref MemorySize
+      Environment:
+        Variables:
+          MODEL_BUCKET: !Ref ModelBucket
+          MODEL_KEY: models/model.json
+          FEATURE_TABLE: !Ref FeatureTable
+          PREDICTION_TABLE: !Ref PredictionTable
+          METRICS_NAMESPACE: SentinelServing
+      Policies:
+        - S3ReadPolicy: {BucketName: !Ref ModelBucket}
+        - DynamoDBCrudPolicy: {TableName: !Ref FeatureTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref PredictionTable}
+      Events:
+        Score:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: /score, Method: POST}
+        Health:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: /health, Method: GET}
+        GetPrediction:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: "/predictions/{txn_id}", Method: GET}
+    Metadata:
+      DockerTag: v1
+      DockerContext: ../app
+      Dockerfile: Dockerfile
+
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasAlarmEmail
+    Properties:
+      Subscription:
+        - {Protocol: email, Endpoint: !Ref AlarmEmail}
+
+  P99LatencyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Handler p99 latency above threshold for 3 consecutive minutes
+      Namespace: SentinelServing
+      MetricName: HandlerLatency
+      Dimensions: [{Name: Service, Value: fraud-scoring}]
+      ExtendedStatistic: p99
+      Period: 60
+      EvaluationPeriods: 3
+      Threshold: !Ref P99LatencyAlarmMs
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  LambdaErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Any Lambda invocation errors in 5 minutes
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref ScoringFunction}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  LambdaThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Lambda throttling (concurrency limit reached)
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions: [{Name: FunctionName, Value: !Ref ScoringFunction}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: API Gateway 5xx responses
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - {Name: ApiId, Value: !Ref HttpApi}
+        - {Name: Stage, Value: $default}
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref "AWS::NoValue"]
+
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub ${AWS::StackName}
+      DashboardBody: !Sub |
+        {"widgets":[
+          {"type":"metric","x":0,"y":0,"width":12,"height":6,"properties":{"title":"Handler latency (ms)","region":"${AWS::Region}","stat":"p50","period":60,
+            "metrics":[["SentinelServing","HandlerLatency","Service","fraud-scoring",{"stat":"p50"}],["...",{"stat":"p99"}],["SentinelServing","FeatureStoreLatency","Service","fraud-scoring",{"stat":"p99"}]]}},
+          {"type":"metric","x":12,"y":0,"width":12,"height":6,"properties":{"title":"Requests / errors","region":"${AWS::Region}","stat":"Sum","period":60,
+            "metrics":[["AWS/ApiGateway","Count","ApiId","${HttpApi}","Stage","$default"],[".","5xx",".",".",".","."],[".","4xx",".",".",".","."]]}},
+          {"type":"metric","x":0,"y":6,"width":12,"height":6,"properties":{"title":"Lambda duration / cold starts","region":"${AWS::Region}","period":60,
+            "metrics":[["AWS/Lambda","Duration","FunctionName","${ScoringFunction}",{"stat":"p99"}],["SentinelServing","ColdStart","Service","fraud-scoring",{"stat":"Sum","yAxis":"right"}]]}},
+          {"type":"metric","x":12,"y":6,"width":12,"height":6,"properties":{"title":"Flagged transactions","region":"${AWS::Region}","stat":"Sum","period":60,
+            "metrics":[["SentinelServing","Flagged","Service","fraud-scoring"]]}}
+        ]}
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  ModelBucketName:
+    Value: !Ref ModelBucket
+  FeatureTableName:
+    Value: !Ref FeatureTable
+  PredictionTableName:
+    Value: !Ref PredictionTable
+  FunctionName:
+    Value: !Ref ScoringFunction
+  DashboardUrl:
+    Value: !Sub https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=${AWS::StackName}

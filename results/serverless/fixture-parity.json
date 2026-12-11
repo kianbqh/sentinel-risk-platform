@@ -1,0 +1,8 @@
+{
+  "rows": 474,
+  "max_abs_error": 6.661338147750939e-16,
+  "tolerance": 1e-09,
+  "passed": true,
+  "fixture_sha256": "001e7ca8f58952c7da18506ac136e5662a0a05703fe62139ae339c66ab878114",
+  "model_sha256": "de33c5855fbdab4a791ccfbd657d64cec87f655e2d82a923fe7952f983d3177d"
+}

@@ -23,6 +23,10 @@ The interesting part was getting the boundaries right: the same feature order in
 flowchart LR
     B[Batch training<br/>PySpark + scikit-learn] --> M[Versioned model artifacts]
     M --> G[FastAPI gateway<br/>transaction + SMS scoring]
+    M --> MB[(S3 model)]
+    API[API Gateway HTTP API] --> FN[Lambda transaction scorer]
+    MB --> FN
+    FN --> DB[(DynamoDB minute buckets and predictions)]
     T[Ordered transaction replay] --> K[(Kafka transactions)]
     K --> S[Spark stateful scoring]
     M --> S
@@ -92,6 +96,8 @@ The batch and paired SMS evaluations are retained source measurements; the [qual
 
 ## Integration and console measurements
 
+I also ran the transaction scorer on Lambda in Oregon. At **25 requests/s**, all **1,500** synthetic transactions scored successfully, with client p50 **81.29 ms** and p99 **126.52 ms**. At **50 requests/s**, six of 3,000 requests returned HTTP 503 and the successful requests had p99 **279.19 ms**. Each rate ran for one minute. [AWS measurements and setup](deploy/aws/README.md)
+
 The [Compose run](results/integration/summary.json) scored all 10,000 replayed transactions, with no missing or duplicate scores. Python and Spark differed by at most **1.29 × 10⁻¹⁴**, and all 10,000 threshold decisions matched. The terminal Spark batch covered the flush marker before the runner drained the Kafka high-water offset.
 
 The four producers delivered **141 unique alerts and cases**: 38 streaming transactions, two API predictions, one SMS and 100 synthetic ATO windows. A deliberately repeated alert made 142 Kafka records; the consumer committed that offset while keeping one case and its four-event audit trail. [Raw scores, independent references and offsets](results/integration/) accompany the summary.
@@ -123,7 +129,7 @@ I added metrics and tracing, then stopped the database and updated the applicati
 | Local rolling update, rollback and pod recovery | 10919 requests; 9943 overlapping the update; 0 failures; rollback and recovery passed | [raw local kind run](results/ops/local/kind-lifecycle.json) |
 | CI rolling update after termination draining | 2815 requests; 2561 overlapping the update; 0 failures | [raw kind run](results/ops/ci-d2a66ce38d6e1d7caf343924e2a0295632ecee7f/kind-lifecycle.json) |
 
-An earlier update had [36 connection failures](results/ops/ci-67b2cb9c341c18722412cb7c32df626313bf9a9a/kind-lifecycle.json). I kept those samples and added an exit delay so endpoint updates can reach clients before the process stops. These are bounded single-node kind runs. The [Helm chart](deploy/helm/sentinel/README.md), [Bash commands](ops/README.md) and [database runbook](ops/RUNBOOK.md) reproduce the exercises; AWS remains validation-only.
+An earlier update had [36 connection failures](results/ops/ci-67b2cb9c341c18722412cb7c32df626313bf9a9a/kind-lifecycle.json). I kept those samples and added an exit delay so endpoint updates can reach clients before the process stops. These are bounded single-node kind runs. The [Helm chart](deploy/helm/sentinel/README.md), [Bash commands](ops/README.md) and [database runbook](ops/RUNBOOK.md) reproduce the exercises. The ECS/Fargate Terraform configuration was validated without an apply.
 
 ## Following a signal
 
@@ -145,7 +151,7 @@ The ATO data is entirely synthetic. Its supervised signal classifies completed I
 | [console](console/README.md) | Shared analyst cases and audit history | `results/tests/`, `results/load/` |
 | [graph research](research/graph/README.md) | Elliptic, all/local features, temporal labels on a fixed graph | `research/graph/results/` |
 | [security](security/README.md) | Service scans and intentionally vulnerable test fixtures | `results/security/` |
-| [deployment](deploy/README.md) | Kubernetes and AWS Terraform recipes | formatting and validation only |
+| [deployment](deploy/README.md) | Kubernetes recipes, AWS Terraform, SAM scoring API | Terraform validated; Lambda API deployed and measured in us-west-2 |
 | [operations](ops/README.md) | Service metrics, traces, readiness, database outage and single-node kind | new runs under `results/ops/` |
 | [analyst copilot](copilot/README.md) | Repository-derived transaction cases and synthetic login windows; MCP tools, retrieval and review drafts | `copilot/results/` |
 

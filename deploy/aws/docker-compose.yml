@@ -1,0 +1,30 @@
+# Optional Docker local mode (no AWS account): an AWS-compatible S3/DynamoDB endpoint plus the
+# real Lambda container image running under the Lambda Runtime Interface Emulator.
+#   docker compose up -d --build
+#   python local/run_local.py --backend endpoint --endpoint http://127.0.0.1:5000 --invoke container
+# LocalStack instead of moto: docker compose --profile localstack up -d --build, then
+#   --endpoint http://127.0.0.1:4566  (newer LocalStack images may require a free LOCALSTACK_AUTH_TOKEN)
+services:
+  moto:
+    image: motoserver/moto:latest
+    ports: ["5000:5000"]
+  localstack:
+    profiles: ["localstack"]
+    image: localstack/localstack:latest
+    ports: ["4566:4566"]
+    environment:
+      - SERVICES=s3,dynamodb
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:-}
+  lambda:
+    build: ./app
+    ports: ["9000:8080"]
+    environment:
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=us-west-2
+      - AWS_ENDPOINT_URL=${LAMBDA_AWS_ENDPOINT:-http://moto:5000}
+      - MODEL_BUCKET=sentinel-local-models
+      - MODEL_KEY=models/model.json
+      - FEATURE_TABLE=sentinel-local-features
+      - PREDICTION_TABLE=sentinel-local-predictions
+    depends_on: [moto]
